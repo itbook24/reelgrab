@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Download Reels & Shorts from YouTube, Instagram, TikTok, Facebook">
+    <title>ReelGrab - Download Reels & Shorts</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0A0A0A;
+            color: #FFFFFF;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #FF0033, #FF6B35);
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 38px;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 16px;
+            opacity: 0.92;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 4px 20px rgba(255, 0, 51, 0.15);
+            border: 1px solid #2A2A2A;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #0A0A0A;
+            color: #FFFFFF;
+            font-size: 16px;
+            min-width: 200px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #FF0033;
+        }
+
+        .input-group input::placeholder {
+            color: #666;
+        }
+
+        .input-group button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #FF0033, #FF6B35);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .input-group button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(255, 0, 51, 0.4);
+        }
+
+        .input-group button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== LOADING ===== */
+        #loading {
+            text-align: center;
+            padding: 25px;
+            font-size: 18px;
+            color: #FF6B35;
+        }
+
+        /* ===== RESULT ===== */
+        .result-container {
+            margin-top: 20px;
+        }
+
+        .media-item {
+            background: #0A0A0A;
+            border: 1px solid #2A2A2A;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            transition: border-color 0.2s;
+        }
+
+        .media-item:hover {
+            border-color: #FF0033;
+        }
+
+        .media-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #1A1A1A;
+        }
+
+        .media-item .info {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .media-item .info h3 {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .media-item .info .platform {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .media-item .download-btn {
+            padding: 10px 22px;
+            background: #00C853;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .media-item .download-btn:hover {
+            background: #00E676;
+            transform: scale(1.02);
+        }
+
+        .media-item .download-btn:active {
+            transform: scale(0.97);
+        }
+
+        .error {
+            background: #1A0A0A;
+            border: 1px solid #FF0033;
+            color: #FF6B6B;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        /* ===== PLATFORMS ===== */
+        .platforms {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .platform {
+            background: #1A1A1A;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            border: 1px solid #2A2A2A;
+            color: #CCC;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .platform:hover {
+            border-color: #FF0033;
+            color: #FFFFFF;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #555;
+            font-size: 13px;
+            border-top: 1px solid #1A1A1A;
+            margin-top: 30px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group input {
+                min-width: unset;
+            }
+            
+            .media-item {
+                flex-direction: column;
+                text-align: center;
+                padding: 18px;
+            }
+            
+            .media-item img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .media-item .info {
+                min-width: unset;
+            }
+            
+            header h1 {
+                font-size: 28px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="container">
+            <h1>📥 ReelGrab</h1>
+            <p>Download videos from YouTube Shorts, Instagram Reels, TikTok, Facebook</p>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="container">
+        <div class="card">
+            <div class="input-group">
+                <input type="url" id="urlInput" placeholder="Paste Reel/Short URL here..." required>
+                <button id="fetchBtn">🔍 Fetch</button>
+            </div>
+            <div id="loading" style="display: none;">⏳ Loading...</div>
+            <div id="result" class="result-container"></div>
+        </div>
+
+        <div class="platforms">
+            <div class="platform">▶️ YouTube Shorts</div>
+            <div class="platform">📸 Instagram Reels</div>
+            <div class="platform">🎵 TikTok</div>
+            <div class="platform">📘 Facebook Reels</div>
+        </div>
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>ReelGrab &copy; 2026 | Download Reels & Shorts</p>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('urlInput');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const loading = document.getElementById('loading');
+            const resultDiv = document.getElementById('result');
+
+            // ✅ ব্যাকএন্ড URL (Render)
+            const API_URL = 'https://yt-dlp-backend-snpy.onrender.com/api';
+
+            // ✅ Event Listeners
+            fetchBtn.addEventListener('click', fetchMedia);
+            urlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') fetchMedia();
+            });
+
+            // ✅ Fetch Media Function
+            async function fetchMedia() {
+                const url = urlInput.value.trim();
+                if (!url) {
+                    alert('Please paste a Reel/Short URL');
+                    return;
+                }
+
+                // UI: Loading
+                loading.style.display = 'block';
+                fetchBtn.disabled = true;
+                resultDiv.innerHTML = '';
+
+                try {
+                    const response = await fetch(`${API_URL}/fetch`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ url: url })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success && data.data && data.data.length > 0) {
+                        displayMedia(data.data);
+                    } else {
+                        resultDiv.innerHTML = `<div class="error">❌ ${data.error || 'No media found'}</div>`;
+                    }
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    resultDiv.innerHTML = `<div class="error">❌ Network error: ${error.message || 'Please try again later'}</div>`;
+                } finally {
+                    loading.style.display = 'none';
+                    fetchBtn.disabled = false;
+                }
+            }
+
+            // ✅ Display Media Function
+            function displayMedia(mediaList) {
+                resultDiv.innerHTML = '';
+                mediaList.forEach(media => {
+                    const item = document.createElement('div');
+                    item.className = 'media-item';
+                    item.innerHTML = `
+                        <img src="${media.thumbnail || 'https://via.placeholder.com/80/333/666?text=No+Image'}" 
+                             alt="Thumbnail" 
+                             onerror="this.src='https://via.placeholder.com/80/333/666?text=No+Image'">
+                        <div class="info">
+                            <h3>${escapeHtml(media.title || 'Untitled')}</h3>
+                            <div class="platform">📌 ${escapeHtml(media.platform || 'Unknown')}</div>
+                        </div>
+                        <button class="download-btn" onclick="downloadVideo('${media.url}', '${escapeHtml(media.title || 'video')}')">
+                            ⬇️ Download
+                        </button>
+                    `;
+                    resultDiv.appendChild(item);
+                });
+            }
+
+            // ✅ Download Function
+            window.downloadVideo = function(url, title) {
+                if (!url) {
+                    alert('⚠️ No video URL available');
+                    return;
+                }
+                // সরাসরি ভিডিও URL ওপেন করুন (ডাউনলোড হবে)
+                window.open(url, '_blank');
+            };
+
+            // ✅ HTML Escape Function (XSS Protection)
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // ✅ Console Log
+            console.log('🚀 ReelGrab Website Loaded');
+            console.log('📡 API URL:', API_URL);
+        });
+    </script>
+
+</body>
+</html>
